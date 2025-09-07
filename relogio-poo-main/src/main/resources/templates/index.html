@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timer</title>
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-900 text-white flex flex-col items-center justify-center min-h-screen">
+    <div class="text-center">
+        <div id="timer" class="text-6xl font-mono"></div>
+    </div>
+
+    <div class="mt-8">
+        <button id="startButton" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded disabled:bg-gray-800 disabled:text-gray-500" onclick="continuar()">Continuar</button>
+        <button id="stopButton" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded disabled:bg-gray-800 disabled:text-gray-500" onclick="pausar()">Pausar</button>
+        <button id="reverseButton" class="bg-yellow-500 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded" onclick="reverter()">Reverter</button>
+    </div>
+    <div class="mt-8">
+        <input type="time" value="00:00" id="setTimeInput" class="bg-gray-800 text-white font-bold py-2 px-4 rounded">
+        <button id="setTimeButton" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" onclick="setTempo()">Set Time</button>
+    </div>
+    <div class="mt-8">
+        <label for="speedRange" class="block text-sm font-medium text-gray-300">Speed:</label>
+        <input type="range" id="speedRange" min="100" max="1000" step="10" value="1000" class="w-full h-2 bg-gray-800 rounded-lg appearance-none cursor-pointer">
+    </div>
+    
+</body>
+<script>
+    document.addEventListener('DOMContentLoaded', (event) => {
+        window.timerInterval = setInterval(() => {
+            tic();
+        }, document.getElementById('speedRange').value);
+    });
+
+    document.getElementById('speedRange').addEventListener('input', function() {
+        clearInterval(window.timerInterval);
+        window.timerInterval = setInterval(() => {
+            tic();
+        }, this.value);
+    });
+
+    function continuar(){
+        fetch('/api/continuar')
+        document.getElementById('startButton').disabled = true;
+        document.getElementById('stopButton').disabled = false;
+    }
+
+    function pausar(){
+        fetch('/api/pausar')
+        document.getElementById('startButton').disabled = false;
+        document.getElementById('stopButton').disabled = true;
+    }
+
+    function reverter(){
+        fetch('/api/reverter')
+    }
+
+    function setTempo(){
+        const tempo = document.getElementById('setTimeInput').value;
+        const data = {
+            minutos: tempo.split(':')[0],
+            segundos: tempo.split(':')[1]
+        }
+        fetch('/api/tempo', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+    }
+
+    function tic(){
+        const response = fetch('/api/tic')
+            .then(response => response.json())
+            .then(data => {
+                const timerElement = document.getElementById('timer');
+                timerElement.innerHTML = data.tempo;
+            });
+    }
+</script>
+</html>
